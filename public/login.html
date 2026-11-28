@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Connexion – THIAP EVENTS</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="wrap"><div id="top"></div>
+<h2>Connexion</h2>
+<div class="card">
+<label for="u">Nom d'utilisateur</label><input id="u" autocapitalize="none" autocomplete="username" placeholder="agent1">
+<label for="p">Mot de passe</label><input id="p" type="password" autocomplete="current-password">
+<button class="big" id="go">Se connecter</button><div class="err" id="err"></div>
+</div></div>
+<script src="/app.js"></script>
+<script>
+document.getElementById('top').innerHTML = brand();
+async function login(){
+  const b=document.getElementById('go'); b.disabled=true; err.textContent='';
+  const r=await api('auth?action=login',{username:u.value,password:p.value});
+  if(r.ok){ const n=new URLSearchParams(location.search).get('next');
+    location.href=(n&&n.startsWith('/')&&!n.startsWith('//'))?n:(r.role==='admin'?'/dashboard':'/scan'); }
+  else { err.textContent=r.offline?'Pas de connexion Internet':(r.error||'Erreur'); b.disabled=false; }
+}
+go.onclick=login; p.onkeydown=e=>{if(e.key==='Enter')login()};
+</script></body></html>

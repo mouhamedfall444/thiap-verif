@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Scanner – THIAP EVENTS</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="wrap"><div id="top"></div>
+<h2>Scanner un ticket</h2>
+<div class="card"><div id="reader"></div><div class="msg" id="m">Démarrage de la caméra…</div></div>
+<div class="card"><label for="n">Ou saisir le numéro du ticket (1 à 60)</label>
+<input id="n" type="number" inputmode="numeric" min="1" max="60" placeholder="12">
+<button class="big ghost" id="g" style="background:transparent;border:1px solid var(--gold);color:var(--gold2)">Ouvrir ce ticket</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="/app.js"></script>
+<script>
+guard(null,'/scan');
+function open_(t){const m=String(t).match(/MOMO-2026-\d{1,3}/i);if(m)location.href='/verify/'+m[0].toUpperCase();}
+g.onclick=()=>{if(n.value)location.href='/verify/MOMO-2026-'+parseInt(n.value,10)};
+const s=new Html5Qrcode('reader');
+s.start({facingMode:'environment'},{fps:10,qrbox:240},t=>{s.stop().catch(()=>{});open_(t)})
+ .then(()=>m.textContent='Placez le QR Code devant la caméra').catch(()=>m.textContent="Caméra indisponible : utilisez l'appareil photo du téléphone ou saisissez le numéro.");
+</script></body></html>

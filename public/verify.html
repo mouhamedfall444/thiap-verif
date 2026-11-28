@@ -1,0 +1,40 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Vérification – THIAP EVENTS</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="wrap"><div id="top"></div>
+<h2>Vérification des tickets</h2>
+<div class="card">
+<label>Identifiant</label><div class="code" id="code">…</div>
+<label for="pw">Mot de passe du client</label>
+<input id="pw" class="pw" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="••••••" maxlength="20">
+<button class="big" id="go">Vérifier le ticket</button>
+<div class="result" id="res"></div>
+<a class="big ghost" id="next" href="/scan" style="display:none;background:transparent;border:1px solid var(--gold);color:var(--gold2)">Ticket suivant</a>
+</div></div>
+<script src="/app.js"></script>
+<script>
+const ticket=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'').toUpperCase();
+code.textContent=ticket;
+guard(null,'/scan');
+function beep(ok){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
+ o.connect(g);g.connect(c.destination);o.frequency.value=ok?880:220;g.gain.value=.15;o.start();o.stop(c.currentTime+(ok?.18:.5));}catch(e){}
+ if(navigator.vibrate)navigator.vibrate(ok?120:[200,100,200]);}
+function show(cls,title,sub,ok){res.className='result '+cls;res.style.display='block';res.innerHTML='<b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'');
+ next.style.display='block';beep(ok);res.scrollIntoView({behavior:'smooth',block:'center'});}
+async function check(){
+  if(!pw.value.trim())return pw.focus();
+  go.disabled=true;res.style.display='none';
+  const r=await api('verify',{code:ticket,password:pw.value});
+  go.disabled=false;
+  if(r.offline||r.status===0) show('r-warn','VÉRIFICATION IMPOSSIBLE','Pas de connexion. Ne pas laisser entrer : contactez l\'organisateur.');
+  else if(r.status===401) location.href='/login?next='+encodeURIComponent(location.pathname);
+  else switch(r.result){
+    case 'VALIDE': show('r-ok','✔ TICKET VALIDE','Entrée autorisée',true); pw.value=''; go.style.display='none'; break;
+    case 'DEJA_UTILISE': show('r-ko','⛔ DÉJÀ UTILISÉ','Entrée refusée<br>Validé le '+fmt(r.used_at)+(r.agent?'<br>par '+esc(r.agent):'')); break;
+    case 'ANNULE': show('r-ko','⛔ TICKET ANNULÉ','Entrée refusée'); break;
+    case 'BLOQUE': show('r-ko','⛔ TROP D\'ESSAIS','Ticket bloqué jusqu\'à '+fmt(r.until)+'. Contactez l\'organisateur.'); break;
+    case 'INVALIDE': show('r-ko','⛔ TICKET INVALIDE','Mot de passe incorrect ou ticket inconnu'); break;
+    default: show('r-warn','PROBLÈME TECHNIQUE','Réessayez. Ne pas laisser entrer sans vérification.');
+  }
+}
+go.onclick=check;pw.onkeydown=e=>{if(e.key==='Enter')check()};
+</script></body></html>

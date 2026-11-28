@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Agents – THIAP EVENTS</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="wrap wide"><div id="top"></div>
+<h2>Gestion des agents</h2>
+<div class="card scroll"><table><thead><tr><th>Utilisateur</th><th>Nom</th><th>Rôle</th><th>Compte</th><th>Actions</th></tr></thead><tbody id="t"></tbody></table></div>
+<div class="card"><b>Ajouter un agent</b><label>Nom d'utilisateur</label><input id="nu" autocapitalize="none" placeholder="agent5">
+<button class="big" onclick="add()">Créer le compte</button><div class="err" id="err"></div></div></div>
+<script src="/app.js"></script>
+<script>
+let rows=[];
+async function load(){const r=await api('admin?action=agents');rows=r.agents||[];
+ t.innerHTML=rows.map((x,i)=>`<tr><td><b>${esc(x.username)}</b></td><td>${esc(x.full_name)}</td><td>${x.role}</td>
+ <td><span class="tag ${x.active?'t-ok':'t-ko'}">${x.active?'Actif':'Désactivé'}</span></td>
+ <td><button onclick="pw(${i})">Nouveau mot de passe</button>${x.role==='agent'?`<button onclick="tog(${i})">${x.active?'Désactiver':'Réactiver'}</button>`:''}</td></tr>`).join('');}
+async function pw(i){if(!confirm('Réinitialiser le mot de passe de '+rows[i].username+' ?'))return;
+ const r=await api('admin?action=agent_password',{id:rows[i].id});if(r.password)prompt('Nouveau mot de passe de '+rows[i].username+' :',r.password);}
+async function tog(i){await api('admin?action=agent_toggle',{id:rows[i].id,active:!rows[i].active});load();}
+async function add(){err.textContent='';const r=await api('admin?action=agent_create',{username:nu.value});
+ if(r.password){prompt('Compte créé. Mot de passe de '+nu.value+' :',r.password);nu.value='';load();}else err.textContent=r.error||'Erreur';}
+guard('admin','/admin/agents').then(u=>{if(u)load();});
+</script></body></html>

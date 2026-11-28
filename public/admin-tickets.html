@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Tickets – THIAP EVENTS</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="wrap wide"><div id="top"></div>
+<h2>Gestion des tickets</h2>
+<div class="card scroll"><table><thead><tr><th>Ticket</th><th>Statut</th><th>Acheteur</th><th>Utilisé</th><th>Actions</th></tr></thead><tbody id="t"></tbody></table></div></div>
+<script src="/app.js"></script>
+<script>
+const S={NON_UTILISE:['Disponible','t-ok'],UTILISE:['Utilisé','t-used'],ANNULE:['Annulé','t-ko']};
+let rows=[];
+async function load(){const r=await api('admin?action=tickets');rows=r.tickets||[];
+ t.innerHTML=rows.map((x,i)=>{const s=S[x.status];return `<tr><td><b>${esc(x.ticket_code)}</b></td><td><span class="tag ${s[1]}">${s[0]}</span></td>
+ <td>${esc(x.buyer_name)} ${esc(x.buyer_phone)}</td><td>${x.used_at?fmt(x.used_at)+' – '+esc(x.agents&&(x.agents.full_name||x.agents.username)):''}</td>
+ <td><button onclick="buyer(${i})">Acheteur</button><button onclick="reset(${i})">Nouveau mot de passe</button>
+ ${x.status==='NON_UTILISE'?`<button onclick="act('ticket_cancel',${i})">Annuler</button>`:''}${x.status==='ANNULE'?`<button onclick="act('ticket_restore',${i})">Réactiver</button>`:''}</td></tr>`}).join('');}
+async function act(a,i){if(a==='ticket_cancel'&&!confirm('Annuler ce ticket ?'))return;await api('admin?action='+a,{code:rows[i].ticket_code});load();}
+async function buyer(i){const n=prompt('Nom de l\'acheteur',rows[i].buyer_name||'');if(n===null)return;const p=prompt('Téléphone (format 221771234567)',rows[i].buyer_phone||'');if(p===null)return;
+ await api('admin?action=ticket_buyer',{code:rows[i].ticket_code,name:n,phone:p});load();}
+async function reset(i){if(!confirm('Générer un nouveau mot de passe ? L\'ancien ne fonctionnera plus.'))return;
+ const r=await api('admin?action=ticket_reset',{code:rows[i].ticket_code});if(r.password)prompt('Nouveau mot de passe pour '+rows[i].ticket_code+' (à envoyer au client) :',r.password);load();}
+guard('admin','/admin/tickets').then(u=>{if(u)load();});
+</script></body></html>

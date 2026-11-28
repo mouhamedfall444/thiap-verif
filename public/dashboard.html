@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Tableau de bord – THIAP EVENTS</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="wrap wide"><div id="top"></div>
+<h2>Tableau de bord</h2>
+<div class="stats"><div class="stat"><b id="a">–</b><small>Tickets au total</small></div><div class="stat"><b id="b">–</b><small>Déjà entrés</small></div>
+<div class="stat"><b id="c">–</b><small>Pas encore utilisés</small></div><div class="stat"><b id="d">–</b><small>Annulés</small></div></div>
+<div class="card"><b>Dernières vérifications</b><div class="scroll"><table><thead><tr><th>Heure</th><th>Ticket</th><th>Agent</th><th>Résultat</th></tr></thead><tbody id="h"></tbody></table></div></div>
+</div>
+<script src="/app.js"></script>
+<script>
+const L={VALIDE:['Valide','t-ok'],DEJA_UTILISE:['Déjà utilisé','t-used'],INVALIDE:['Invalide','t-ko'],ANNULE:['Annulé','t-ko'],BLOQUE:['Bloqué','t-ko']};
+async function load(){const r=await api('admin?action=stats');if(r.status!==200)return;
+ a.textContent=r.total;b.textContent=r.utilises;c.textContent=r.restants;d.textContent=r.annules;
+ h.innerHTML=r.historique.map(x=>{const l=L[x.result]||[x.result,''];return `<tr><td>${fmt(x.created_at)}</td><td>${esc(x.ticket_code)}</td><td>${esc(x.agents&&(x.agents.full_name||x.agents.username))}</td><td><span class="tag ${l[1]}">${l[0]}</span></td></tr>`}).join('');}
+guard('admin','/dashboard').then(u=>{if(u){load();setInterval(load,10000);}});
+</script></body></html>
